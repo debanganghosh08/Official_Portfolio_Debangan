@@ -8,4 +8,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    // No source maps in production: the shipped bundle is minified only.
+    sourcemap: false,
+    minify: true,
+  },
 })
