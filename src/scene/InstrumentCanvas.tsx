@@ -1,5 +1,23 @@
-import { useEffect, useRef } from 'react';
-import { createInstrument } from './instrument';
+import { useEffect, useRef, useState } from 'react';
+import { createInstrument, type Subject } from './instrument';
+
+const SUBJECT_URL = '/assets/cloud/subject.bin';
+/** Bytes per point in the binary: three Int16 coordinates, then one luminance byte. */
+const STRIDE = 7;
+
+/** Resolves to null on any failure, so the scene falls back to the procedural bust. */
+async function loadSubject(signal: AbortSignal): Promise<Subject | null> {
+  try {
+    const res = await fetch(SUBJECT_URL, { signal });
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    const n = Math.floor(buf.byteLength / STRIDE);
+    if (n < 1000 || n * STRIDE !== buf.byteLength) return null;
+    return { pos: new Int16Array(buf, 0, n * 3), lum: new Uint8Array(buf, n * 6, n) };
+  } catch {
+    return null;
+  }
+}
 
 interface Props {
   lite: boolean;
@@ -9,8 +27,11 @@ interface Props {
 }
 
 /** Box sizes in px at a 900px-tall viewport, per form, per anchor. */
+/** Form 0 boxes for the scanned subject and for the procedural fallback. */
+const SCAN_SIZES = [[236, 300], [170, 110], [176, 150], [190, 128]];
+const BUST_SIZES = [[270, 330], [170, 110], [180, 150], [150, 130]];
 const SIZES = [
-  [[270, 330], [170, 110], [180, 150], [150, 130]],
+  BUST_SIZES,
   [[120, 330], [150, 110], [110, 270], [130, 130]],
   [[180, 160], [112, 112], [130, 84], [112, 112]],
   [[110, 60], [110, 60], [110, 60], [110, 60]],
@@ -29,10 +50,27 @@ const smooth = (a: number, b: number, x: number) => {
 
 export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // undefined while the scan is loading, null if it could not be loaded.
+  const [subject, setSubject] = useState<Subject | null | undefined>(undefined);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    // Never hold the scene hostage to a slow connection.
+    const timer = window.setTimeout(() => abort.abort(), 4000);
+    loadSubject(abort.signal).then((s) => {
+      window.clearTimeout(timer);
+      if (!abort.signal.aborted || s === null) setSubject(s);
+    });
+    return () => {
+      window.clearTimeout(timer);
+      abort.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || subject === undefined) return;
+    const sizes = [subject ? SCAN_SIZES : BUST_SIZES, ...SIZES.slice(1)];
 
     // The stage layer (dimmed per section) and the tracking overlay are siblings
     // of the canvas; both are written to directly, every frame.
@@ -47,7 +85,7 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
 
     const onFrame = (a: Float32Array, f: number) => {
       const near = Math.round(f);
-      const i0 = Math.min(SIZES.length - 2, Math.floor(f));
+      const i0 = Math.min(sizes.length - 2, Math.floor(f));
       const t = smooth(0, 1, f - i0);
       const settle = (1 - Math.min(1, Math.abs(f - near) * 3.2)) * (1 - smooth(2.2, 2.7, f));
       const k900 = canvas.clientHeight / 900;
@@ -63,8 +101,8 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
         const x = a[k * 4];
         const y = a[k * 4 + 1];
         const scale = a[k * 4 + 3] * k900;
-        const w = (SIZES[i0][k][0] + (SIZES[i0 + 1][k][0] - SIZES[i0][k][0]) * t) * scale;
-        const h = (SIZES[i0][k][1] + (SIZES[i0 + 1][k][1] - SIZES[i0][k][1]) * t) * scale;
+        const w = (sizes[i0][k][0] + (sizes[i0 + 1][k][0] - sizes[i0][k][0]) * t) * scale;
+        const h = (sizes[i0][k][1] + (sizes[i0 + 1][k][1] - sizes[i0][k][1]) * t) * scale;
         const el = boxes[n];
         el.style.width = `${w.toFixed(1)}px`;
         el.style.height = `${h.toFixed(1)}px`;
@@ -80,6 +118,7 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
     try {
       instrument = createInstrument(canvas, {
         count: lite ? 15000 : 46000,
+        subject,
         maxDpr: lite ? 1.25 : 1.5,
         animate,
         onFrame,
@@ -181,7 +220,7 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
       canvas.removeEventListener('contextmenu', onContext);
       instrument.dispose();
     };
-  }, [lite, animate, onReady, onFail]);
+  }, [lite, animate, subject, onReady, onFail]);
 
   return <canvas ref={canvasRef} className="stage-canvas" aria-hidden="true" />;
 }

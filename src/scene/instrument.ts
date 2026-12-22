@@ -26,8 +26,20 @@ import {
 export const ANCHOR_COUNT = 4;
 export const FORM_COUNT = 4;
 
+/**
+ * A scanned subject for form 0, replacing the procedural bust: quantised
+ * positions (world units * 32767 / 3) and one luminance byte per point.
+ * Points are pre-shuffled, so any prefix is a uniform subsample.
+ */
+export interface Subject {
+  pos: Int16Array;
+  lum: Uint8Array;
+}
+
 export interface InstrumentOptions {
   count: number;
+  /** When absent (the fetch failed), form 0 falls back to the procedural bust. */
+  subject?: Subject | null;
   maxDpr: number;
   /** False under prefers-reduced-motion: one static frame, no loop. */
   animate: boolean;
@@ -330,6 +342,7 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
   const aR = new Float32Array(N * 4);
   const aE = new Float32Array(N * 3);
 
+  const subject = opts.subject ?? null;
   const graph = buildGraph(rnd);
   const topo = buildTopology();
   const flatNodes = graph.nodes.flat();
@@ -342,7 +355,15 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
 
   for (let n = 0; n < N; n++) {
     const i = n * 3;
-    const lum = bust(rnd, p0, i);
+    let lum: number;
+    if (subject && n < subject.lum.length) {
+      p0[i] = (subject.pos[i] / 32767) * 3;
+      p0[i + 1] = (subject.pos[i + 1] / 32767) * 3;
+      p0[i + 2] = (subject.pos[i + 2] / 32767) * 3;
+      lum = subject.lum[n] / 255;
+    } else {
+      lum = bust(rnd, p0, i);
+    }
 
     // Graph.
     aE[i] = -1;
@@ -479,12 +500,19 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
 
   /* Cluster anchors the HUD boxes follow, per form. */
   const anchors: V3[][] = [
-    [
-      [0, 0.92, 0.3],
-      [0, -0.12, 0.1],
-      [-1.05, -0.72, 0],
-      [0.85, -0.95, 0.1],
-    ],
+    subject
+      ? [
+          [0.04, 0.52, 0.25],
+          [0, -0.3, 0.1],
+          [-0.66, -0.82, 0.1],
+          [0.5, -1.12, 0.2],
+        ]
+      : [
+          [0, 0.92, 0.3],
+          [0, -0.12, 0.1],
+          [-1.05, -0.72, 0],
+          [0.85, -0.95, 0.1],
+        ],
     [
       [-2.24, 0, 0],
       [0, 1.0, 0],
@@ -505,8 +533,16 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
     ],
   ];
 
-  const baseRotY = [-1.08, 0.42, 0, 0];
+  // The scan is a relief of a front-facing portrait, so it stays near frontal;
+  // the procedural bust reads best in profile.
+  const baseRotY = [subject ? -0.24 : -1.08, 0.42, 0, 0];
   const baseRotX = [0.02, 0.1, 0.12, 0.2];
+  const wideX0 = subject ? 1.12 : 1;
+  const wideY0 = subject ? 0.1 : -0.12;
+  const wideS0 = subject ? 1.08 : 1.12;
+  const tallY0 = subject ? 1.1 : 0.95;
+  const tallS0 = subject ? 0.66 : 0.62;
+  const gain0 = subject ? 0.62 : 0.8;
 
   let form = 0;
   let shownForm = 0;
@@ -547,12 +583,12 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
     if (wide) {
       // Subject on the right, copy on the left.
       const shift = Math.min(1.9, 0.9 + (width / height - 1.05) * 1.1);
-      group.position.set(shift * sample([1, 1.3, 1.36, 0], f), sample([-0.12, 0, 0, -0.6], f), 0);
-      group.scale.setScalar(sample([1.12, 0.74, 0.68, 1.1], f));
+      group.position.set(shift * sample([wideX0, 1.3, 1.36, 0], f), sample([wideY0, 0, 0, -0.6], f), 0);
+      group.scale.setScalar(sample([wideS0, 0.74, 0.68, 1.1], f));
     } else {
       const s = Math.min(1, 0.52 + (width / height) * 0.62);
-      group.position.set(sample([0.1, 0, 0, 0], f), sample([0.95, 1.0, 1.0, -0.2], f), 0);
-      group.scale.setScalar(s * sample([0.62, 0.6, 0.6, 0.9], f));
+      group.position.set(sample([0.1, 0, 0, 0], f), sample([tallY0, 1.0, 1.0, -0.2], f), 0);
+      group.scale.setScalar(s * sample([tallS0, 0.6, 0.6, 0.9], f));
     }
   }
 
@@ -568,8 +604,9 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
     const f = shownForm;
     material.uniforms.uF.value = f;
     material.uniforms.uTime.value = time;
-    material.uniforms.uGain.value = sample([0.8, 0.4, 0.4, 0.55], f);
-    material.uniforms.uSize.value = sample([1, 0.72, 0.72, 0.85], f);
+    material.uniforms.uGain.value = sample([gain0, 0.4, 0.4, 0.55], f);
+    // Point size follows the group scale a little, so a small subject does not clog.
+    material.uniforms.uSize.value = sample([1, 0.72, 0.72, 0.85], f) * (0.4 + 0.6 * Math.min(1.2, group.scale.x));
     layout(f);
     const sway = opts.animate ? Math.sin(time * 0.23) * 0.07 : 0;
     group.rotation.y = sample(baseRotY, f) + sway + px * 0.3;
