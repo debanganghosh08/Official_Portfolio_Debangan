@@ -713,7 +713,9 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
   const wideS0 = subject ? 1.27 : 1.12;
   const tallY0 = subject ? 1.16 : 0.95;
   const tallS0 = subject ? 0.76 : 0.62;
-  const gain0 = subject ? 1.25 : 0.8;
+  // The reduced set has a third of the points, so each has to carry more.
+  const sparse = N < 30000 ? 1 : 0;
+  const gain0 = subject ? 1.25 + 0.75 * sparse : 0.8;
 
   let form = 0;
   let shownForm = 0;
@@ -826,7 +828,7 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
     // While the scan is showing, point size follows the group scale a little so
     // a small subject does not clog. The other forms and the bust are untouched.
     const scan = subject ? Math.max(0, 1 - f) : 0;
-    const fit = 1 + scan * (0.6 * Math.min(1.5, group.scale.x) - 0.6);
+    const fit = 1 + scan * (0.6 * Math.min(1.5, group.scale.x) - 0.6 + 0.22 * sparse);
     material.uniforms.uSize.value = sample([1, 0.8, 0.74, 0.72, 0.85], f) * fit;
     const sway = opts.animate ? Math.sin(time * 0.23) * 0.07 : 0;
     // A slow orbit while the network is up, so its depth is obvious.
