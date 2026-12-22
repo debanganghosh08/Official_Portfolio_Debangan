@@ -605,9 +605,12 @@ export function createInstrument(canvas: HTMLCanvasElement, opts: InstrumentOpti
     material.uniforms.uF.value = f;
     material.uniforms.uTime.value = time;
     material.uniforms.uGain.value = sample([gain0, 0.4, 0.4, 0.55], f);
-    // Point size follows the group scale a little, so a small subject does not clog.
-    material.uniforms.uSize.value = sample([1, 0.72, 0.72, 0.85], f) * (0.4 + 0.6 * Math.min(1.2, group.scale.x));
     layout(f);
+    // While the scan is showing, point size follows the group scale a little so
+    // a small subject does not clog. The other forms and the bust are untouched.
+    const scan = subject ? Math.max(0, 1 - f) : 0;
+    const fit = 1 + scan * (0.6 * Math.min(1.2, group.scale.x) - 0.6);
+    material.uniforms.uSize.value = sample([1, 0.72, 0.72, 0.85], f) * fit;
     const sway = opts.animate ? Math.sin(time * 0.23) * 0.07 : 0;
     group.rotation.y = sample(baseRotY, f) + sway + px * 0.3;
     group.rotation.x = sample(baseRotX, f) - py * 0.16;
