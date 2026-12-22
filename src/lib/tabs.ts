@@ -11,6 +11,7 @@ export const TABS = [
   { id: 'career', label: 'Career', title: 'Career' },
   { id: 'education', label: 'Education', title: 'Education' },
   { id: 'projects', label: 'Projects', title: 'Projects' },
+  { id: 'opensource', label: 'OSS', title: 'Open Source Contributions' },
   { id: 'achievements', label: 'Achievements', title: 'Achievements' },
   { id: 'contact', label: 'Contact', title: 'Contact' },
 ] as const;

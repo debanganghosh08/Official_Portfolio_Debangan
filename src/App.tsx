@@ -8,6 +8,7 @@ import { Portfolio } from './components/Portfolio';
 import { Contact } from './components/Contact';
 import { Career } from './components/Career';
 import { Achievements } from './components/Achievements';
+import { OpenSource } from './components/OpenSource';
 import { GridScan } from './components/GridScan';
 import { crossFade, springMove } from './lib/motion';
 import type { TabId } from './lib/tabs';
@@ -26,6 +27,8 @@ function App() {
         return <Education />;
       case 'projects':
         return <Portfolio />;
+      case 'opensource':
+        return <OpenSource onNavigate={setActiveTab} />;
       case 'achievements':
         return <Achievements />;
       case 'contact':

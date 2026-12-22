@@ -1,0 +1,175 @@
+/**
+ * Open Source tab. Cards reuse the Achievements classes as they are; this
+ * file only adds what that tab never needed: year blocks, a status pill and
+ * the fold for closed work. Every value comes from the existing tokens in
+ * index.css, so the tab cannot drift from the rest of the theme.
+ */
+
+/* On desktop the tab bar floats over the top-right of the article. Every
+   other heading is one short word; this one is three, so it is held to a
+   width that breaks it onto two lines beside the bar instead of under it. */
+@media (min-width: 1024px) {
+  .open-source .article-title { max-width: 7.5em; }
+}
+
+.os-summary {
+  color: var(--light-gray);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-400);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-relaxed);
+}
+
+.os-updated {
+  color: var(--light-gray-70);
+  font-size: var(--fs-8);
+  font-weight: var(--fw-500);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  margin-top: 4px;
+}
+
+.os-year { margin-top: 30px; }
+
+/* The year sits on the same short gold rule the article title uses, scaled
+   down, so the blocks read as chapters of this page rather than new pages. */
+.os-year-title {
+  position: relative;
+  padding-bottom: 7px;
+  margin-bottom: 14px;
+}
+
+.os-year-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  height: 3px;
+  background: var(--text-gradient-yellow);
+  border-radius: 3px;
+}
+
+.os-year-note {
+  color: var(--vegas-gold);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-400);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-relaxed);
+  margin-bottom: 14px;
+}
+
+.os-empty {
+  color: var(--light-gray-70);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-300);
+  letter-spacing: var(--tracking-body);
+}
+
+/* Repo name on the left, status on the right; wraps rather than squeezing
+   the name at 375px. */
+.os-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.os-card-head .achievement-org { margin-bottom: 0; }
+
+/* index.css makes span, time and a block-level by default; these sit in a
+   line of text, so they opt back into inline flow. */
+.os-tag,
+.os-meta time { display: inline; }
+
+.os-tag {
+  color: var(--light-gray-70);
+  margin-left: 6px;
+}
+
+/* Headings are title-cased site-wide, but a PR title is quoted from GitHub
+   and has to read exactly as it does there. */
+.os-pr-title { text-transform: none; }
+
+.os-pr-link {
+  color: inherit;
+  transition: color var(--transition-1);
+}
+
+.os-pr-link:hover,
+.os-pr-link:focus-visible { color: var(--orange-yellow-crayola); }
+
+.os-meta {
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-400);
+  letter-spacing: var(--tracking-body);
+}
+
+/* Same pill geometry as the role tags on Career. Only "Merged" gets the
+   filled gold: it is the one outcome worth the loudest treatment, and keeping
+   it exclusive means the colour itself carries the meaning. */
+.os-badge {
+  font-size: var(--fs-8);
+  font-weight: var(--fw-500);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.os-badge--merged {
+  color: var(--smoky-black);
+  background: var(--orange-yellow-crayola);
+  border: 1px solid var(--orange-yellow-crayola);
+}
+
+.os-badge--open {
+  color: var(--orange-yellow-crayola);
+  background: hsla(45, 100%, 72%, 0.1);
+  border: 1px solid hsla(45, 100%, 72%, 0.3);
+}
+
+.os-badge--draft,
+.os-badge--closed {
+  color: var(--light-gray-70);
+  background: hsla(0, 0%, 100%, 0.06);
+  border: 1px solid hsla(0, 0%, 100%, 0.09);
+}
+
+.os-closed { margin-top: 16px; }
+
+.os-closed-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--light-gray);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--tracking-body);
+  padding: 6px 12px;
+  border: 1px solid hsla(0, 0%, 100%, 0.09);
+  border-radius: 999px;
+  touch-action: manipulation;
+  transition:
+    background-color var(--transition-1),
+    transform 100ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.os-closed-toggle:hover,
+.os-closed-toggle:focus-visible { background: hsla(0, 0%, 100%, 0.06); }
+
+.os-closed-toggle:active { transform: scale(0.97); }
+
+/* Padding, not margin, so the spring measures the gap as part of the height
+   it animates and the fold never snaps at the end. */
+.os-closed-list { padding-top: 16px; }
+
+.os-footer { margin-top: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .os-closed-toggle:active { transform: none; }
+}

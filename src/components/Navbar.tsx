@@ -2,6 +2,8 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { springMove } from '../lib/motion';
 import { TABS, type TabId } from '../lib/tabs';
+// Keeps seven tabs on one row; see the file for why.
+import './NavbarFit.css';
 
 interface NavbarProps {
   activeTab: TabId;
