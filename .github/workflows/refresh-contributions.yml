@@ -1,0 +1,34 @@
+# Rebuilds the site once a day so the Open Source tab picks up new pull
+# requests and status changes. The data is fetched during Vercel's own build
+# (scripts/fetch-contributions.mjs), so this job only has to ask for a build.
+#
+# Needs a repository secret VERCEL_DEPLOY_HOOK holding a Vercel deploy hook URL
+# for the main branch. Without it the job logs a note and succeeds, so a fork
+# or a fresh clone never shows a red run.
+name: Refresh contributions
+
+on:
+  schedule:
+    # Daily at 03:17 UTC; off the hour because GitHub delays jobs queued at :00.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+# The job calls an external URL and touches nothing in the repository.
+permissions: {}
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Vercel deploy hook
+        # Secrets cannot be tested in `if:`, so the check happens in the shell.
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK is not set; skipping."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null
+          echo "Deploy hook triggered."

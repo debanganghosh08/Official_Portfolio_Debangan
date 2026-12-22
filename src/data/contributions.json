@@ -1,0 +1,181 @@
+{
+  "generatedAt": "2026-12-22T11:00:32.474Z",
+  "items": [
+    {
+      "repo": "kgateway-dev/kgateway",
+      "number": 15309,
+      "title": "feat(trafficpolicy): add disk storage for buffer.maxRequestSize",
+      "url": "https://github.com/kgateway-dev/kgateway/pull/15309",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-22T07:18:51Z",
+      "closedAt": null,
+      "mergedAt": null
+    },
+    {
+      "repo": "volcano-sh/volcano",
+      "number": 6547,
+      "title": "fix(vgpu): count every container of a pod in shared GPU accounting",
+      "url": "https://github.com/volcano-sh/volcano/pull/6547",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-15T14:50:20Z",
+      "closedAt": null,
+      "mergedAt": null
+    },
+    {
+      "repo": "kgateway-dev/kgateway",
+      "number": 15245,
+      "title": "fix(reports): report partially overridden policies as Attached",
+      "url": "https://github.com/kgateway-dev/kgateway/pull/15245",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-15T14:12:54Z",
+      "closedAt": null,
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 126,
+      "title": "Feat : Add DP-SGD Transformer example using Flax NNX API | Issue #120",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/126",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-24T13:50:44Z",
+      "closedAt": "2026-06-02T02:20:54Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 110,
+      "title": "Implemented Delayed Preconditioners for noise reduction (#88) Split PR 4",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/110",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-21T05:48:05Z",
+      "closedAt": "2026-02-10T18:23:12Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 109,
+      "title": "Scale-then-Privatize Adaptive Optimization (#88) Split PR 3",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/109",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-21T05:24:51Z",
+      "closedAt": "2026-02-10T18:22:36Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 108,
+      "title": "Multi-User Contribution Bounding for shared ownership datasets (#88) Split PR 2",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/108",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-20T20:02:58Z",
+      "closedAt": "2026-02-10T18:25:39Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 107,
+      "title": "User-Level Sampling (ULS) for Transformers (#88) Split PR 1",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/107",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-20T19:39:21Z",
+      "closedAt": "2026-03-23T02:17:15Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "openMF/community-ai",
+      "number": 73,
+      "title": "Fixed #62 : unify AI agents under FastMCP and implement hybrid RAG",
+      "url": "https://github.com/openMF/community-ai/pull/73",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-20T14:56:44Z",
+      "closedAt": "2026-03-27T21:19:03Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "openMF/community-ai",
+      "number": 72,
+      "title": "Fixed #19: Add robust unit testing framework and CI/CD pipeline (#19)",
+      "url": "https://github.com/openMF/community-ai/pull/72",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-20T06:59:11Z",
+      "closedAt": "2026-03-27T21:18:25Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 106,
+      "title": "Fix Issue #88: Add examples for advanced DP mechanisms from recent literature",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/106",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-18T16:03:46Z",
+      "closedAt": "2026-01-21T18:23:28Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 105,
+      "title": "Fix Issue #87: Implement One-Shot Auditing suite for Transformers",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/105",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-18T08:08:52Z",
+      "closedAt": "2026-02-10T18:24:21Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 104,
+      "title": "Fix Issue #85: Support for cryptographically secure randomness",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/104",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-18T06:14:39Z",
+      "closedAt": "2026-03-04T16:54:31Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 103,
+      "title": "Fix Issue #84: Implement Poisson sampling support for Keras API",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/103",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-17T20:49:47Z",
+      "closedAt": "2026-01-24T00:24:06Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 102,
+      "title": "Fixed #86 : Added an end-to-end DP Transformer training example ",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/102",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-17T17:57:40Z",
+      "closedAt": "2026-01-28T17:42:01Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "google-parfait/jax_privacy",
+      "number": 101,
+      "title": "Fix Issue #26: Expose calculated noise multiplier in Keras API",
+      "url": "https://github.com/google-parfait/jax_privacy/pull/101",
+      "state": "closed",
+      "draft": false,
+      "createdAt": "2026-01-17T13:00:51Z",
+      "closedAt": "2026-01-23T23:09:38Z",
+      "mergedAt": null
+    }
+  ]
+}
