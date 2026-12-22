@@ -161,7 +161,7 @@ export function Projects() {
   };
 
   return (
-    <section id="projects" className="section projects" aria-labelledby="projects-title" data-form="2" data-dim="0" data-dim-m="0">
+    <section id="projects" className="section projects" aria-labelledby="projects-title" data-form="3" data-dim="0" data-dim-m="0">
       <div className="wrap">
         <SectionHead index="03" title="Projects" kicker="Selected work" id="projects-title" />
 

@@ -3,7 +3,7 @@ import { affiliations, profile, servicesData } from '../data/site';
 
 export function Signal() {
   return (
-    <section id="signal" className="section" aria-labelledby="signal-title" data-form="1" data-dim="0.9" data-dim-m="0.26">
+    <section id="signal" className="section" aria-labelledby="signal-title" data-form="1" data-dim="0.9" data-dim-m="0.42">
       <div className="wrap">
         <SectionHead index="01" title="Signal" kicker="About me" id="signal-title" />
 
@@ -73,7 +73,7 @@ export function Signal() {
           </div>
         </div>
 
-        <div className="services">
+        <div className="services" data-form="2" data-dim="0.8" data-dim-m="0.4" data-lead="0.34">
           <h3 className="sub-title">What I&apos;m doing</h3>
           <ul className="service-list">
             {servicesData.map((service, index) => (

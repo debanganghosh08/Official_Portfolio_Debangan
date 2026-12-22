@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { createInstrument, type Subject } from './instrument';
 
-const SUBJECT_URL = '/assets/cloud/subject.bin';
+// Int16 xyz then Uint8 rgb per point. A new layout gets a new file name, so a
+// cached copy of an older one is never read as this one.
+const SUBJECT_URL = '/assets/cloud/subject-rgb.bin';
 /** Bytes per point in the binary: three Int16 coordinates, then one luminance byte. */
-const STRIDE = 7;
+const STRIDE = 9;
 
 /** Resolves to null on any failure, so the scene falls back to the procedural bust. */
 async function loadSubject(signal: AbortSignal): Promise<Subject | null> {
@@ -13,7 +15,7 @@ async function loadSubject(signal: AbortSignal): Promise<Subject | null> {
     const buf = await res.arrayBuffer();
     const n = Math.floor(buf.byteLength / STRIDE);
     if (n < 1000 || n * STRIDE !== buf.byteLength) return null;
-    return { pos: new Int16Array(buf, 0, n * 3), lum: new Uint8Array(buf, n * 6, n) };
+    return { pos: new Int16Array(buf, 0, n * 3), rgb: new Uint8Array(buf, n * 6, n * 3) };
   } catch {
     return null;
   }
@@ -32,15 +34,29 @@ const SCAN_SIZES = [[236, 300], [170, 110], [176, 150], [190, 128]];
 const BUST_SIZES = [[270, 330], [170, 110], [180, 150], [150, 130]];
 const SIZES = [
   BUST_SIZES,
-  [[120, 330], [150, 110], [110, 270], [130, 130]],
+  [[170, 290], [120, 120], [120, 120], [120, 120]],
+  [[150, 150], [120, 120], [120, 120], [120, 120]],
   [[180, 160], [112, 112], [130, 84], [112, 112]],
   [[110, 60], [110, 60], [110, 60], [110, 60]],
 ];
 const LABELS = [
   ['TRK-01 HEAD', 'TRK-02 NECK', 'TRK-03 SHOULDER', 'TRK-04 TORSO'],
-  ['L0 INPUT', 'L2 HIDDEN', 'L4 OUTPUT', 'L3 HIDDEN'],
+  ['', '', '', ''],
+  ['MERGE', '', '', ''],
   ['GATEWAY', 'SERVICE', 'INGRESS', 'SERVICE'],
   ['', '', '', ''],
+];
+const LAYER_NAMES = ['L0 INPUT', 'L1 HIDDEN 1', 'L2 HIDDEN 2', 'L3 HIDDEN 3', 'L4 OUTPUT'];
+/**
+ * Which boxes show on which form. The network (form 1) shows one box, and only
+ * while the pointer has pulled its layers apart; that entry is filled in live.
+ */
+const SHOWN = [
+  [1, 1, 1, 1],
+  [0, 0, 0, 0],
+  [1, 0, 0, 0],
+  [1, 1, 1, 1],
+  [0, 0, 0, 0],
 ];
 
 const smooth = (a: number, b: number, x: number) => {
@@ -80,19 +96,20 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
     const slots = boxes.map((b) => Number(b.dataset.anchor));
     const labels = boxes.map((b) => b.querySelector<HTMLElement>('.trk-label'));
     const coords = boxes.map((b) => b.querySelector<HTMLElement>('.trk-xyz'));
-    let labelForm = -1;
+    let labelKey = -1;
     let tick = 0;
 
-    const onFrame = (a: Float32Array, f: number) => {
+    const onFrame = (a: Float32Array, f: number, explode: number, layer: number) => {
       const near = Math.round(f);
       const i0 = Math.min(sizes.length - 2, Math.floor(f));
       const t = smooth(0, 1, f - i0);
-      const settle = (1 - Math.min(1, Math.abs(f - near) * 3.2)) * (1 - smooth(2.2, 2.7, f));
+      const settle = 1 - Math.min(1, Math.abs(f - near) * 3.2);
       const k900 = canvas.clientHeight / 900;
-      if (near !== labelForm) {
-        labelForm = near;
+      const key = near * 10 + (near === 1 ? layer : 0);
+      if (key !== labelKey) {
+        labelKey = key;
         labels.forEach((l, n) => {
-          if (l) l.textContent = LABELS[near][slots[n]];
+          if (l) l.textContent = near === 1 && slots[n] === 0 ? LAYER_NAMES[layer] : LABELS[near][slots[n]];
         });
       }
       const writeCoords = tick++ % 6 === 0;
@@ -107,7 +124,8 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
         el.style.width = `${w.toFixed(1)}px`;
         el.style.height = `${h.toFixed(1)}px`;
         el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0)`;
-        el.style.opacity = settle.toFixed(3);
+        const shown = near === 1 && k === 0 ? explode : SHOWN[near][k];
+        el.style.opacity = (settle * shown).toFixed(3);
         if (writeCoords && coords[n]) {
           coords[n]!.textContent = `x:${String(Math.round(x)).padStart(4, '0')} y:${String(Math.round(y)).padStart(4, '0')} z:${a[k * 4 + 2].toFixed(2)}`;
         }
@@ -134,12 +152,14 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
       stretch of scroll before that section arrives.
     */
     const narrow = window.matchMedia('(max-width: 899px)');
-    let stops: { top: number; form: number; dim: number }[] = [];
+    let stops: { top: number; form: number; dim: number; lead: number }[] = [];
     const measure = () => {
       stops = Array.from(document.querySelectorAll<HTMLElement>('[data-form]')).map((el) => ({
         top: el.getBoundingClientRect().top + window.scrollY,
         form: Number(el.dataset.form),
         dim: Number((narrow.matches ? el.dataset.dimM : el.dataset.dim) ?? el.dataset.dim ?? 1),
+        // How much scroll, in viewport heights, the morph into this stop takes.
+        lead: Number(el.dataset.lead ?? 0.65),
       }));
     };
 
@@ -155,7 +175,7 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
       let form = cur?.form ?? 0;
       dim = cur?.dim ?? 1;
       if (cur && next) {
-        const t = smooth(next.top - vh * 0.65, next.top, y);
+        const t = smooth(next.top - vh * next.lead, next.top, y);
         form += (next.form - form) * t;
         dim += (next.dim - dim) * t;
       }
@@ -191,6 +211,7 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
       if (e.pointerType === 'touch') return;
       instrument.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
     };
+    const onLeave = () => instrument.setPointer(null);
     const onContext = (e: Event) => e.preventDefault();
 
     // Section heights settle as fonts and images arrive.
@@ -207,7 +228,10 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVisibility);
-    if (animate) window.addEventListener('pointermove', onPointer, { passive: true });
+    if (animate) {
+      window.addEventListener('pointermove', onPointer, { passive: true });
+      document.documentElement.addEventListener('pointerleave', onLeave);
+    }
     canvas.addEventListener('contextmenu', onContext);
 
     return () => {
@@ -217,6 +241,7 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointermove', onPointer);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('contextmenu', onContext);
       instrument.dispose();
     };

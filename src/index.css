@@ -765,7 +765,8 @@ main {
 
 .service-list li {
   padding: clamp(20px, 2.4vw, 32px);
-  background: rgb(4 5 6 / 0.88);
+  /* Clear enough for the branching tree behind to show through, dimmed. */
+  background: rgb(4 5 6 / 0.7);
 }
 
 .service-num {

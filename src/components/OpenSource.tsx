@@ -105,7 +105,7 @@ export const OpenSource: React.FC<OpenSourceProps> = ({
       id="open-source"
       className="section"
       aria-labelledby="open-source-title"
-      data-form="2"
+      data-form="3"
       data-dim="0.8"
       data-dim-m="0.24"
     >

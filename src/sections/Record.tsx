@@ -3,7 +3,7 @@ import { achievements, educationData } from '../data/site';
 
 export function Record() {
   return (
-    <section id="record" className="section" aria-labelledby="record-title" data-form="3" data-dim="0.3" data-dim-m="0.22">
+    <section id="record" className="section" aria-labelledby="record-title" data-form="4" data-dim="0.3" data-dim-m="0.22">
       <div className="wrap">
         <SectionHead index="05" title="Record" kicker="Education & Achievements" id="record-title" />
 

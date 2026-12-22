@@ -35,7 +35,7 @@ export function Work() {
   const top = useTransform(scrollYProgress, (p) => `${p * 100}%`);
 
   return (
-    <section id="work" className="section" aria-labelledby="work-title" data-form="1" data-dim="0.16" data-dim-m="0.12">
+    <section id="work" className="section" aria-labelledby="work-title" data-form="2" data-dim="0.16" data-dim-m="0.12">
       <div className="wrap">
         <SectionHead index="02" title="Work" kicker="Career" id="work-title" />
 
