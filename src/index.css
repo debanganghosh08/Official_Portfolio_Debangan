@@ -1291,7 +1291,7 @@ main {
 
 .pr {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) auto;
+  grid-template-columns: 186px minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 4px 20px;
   padding: 14px 18px;
@@ -1302,7 +1302,10 @@ main {
 }
 
 .pr-repo {
+  position: relative;
   margin: 0;
+  /* Every card keeps the slot for a project mark, so names line up with or without one. */
+  padding-left: 32px;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.04em;
@@ -1310,9 +1313,33 @@ main {
   color: var(--bone);
 }
 
+/* Out of flow, centred on the first line: the text baseline the row aligns on is untouched. */
+.pr-logo {
+  position: absolute;
+  left: 0;
+  top: 0.5lh;
+  width: 22px;
+  height: 22px;
+  transform: translateY(-50%);
+}
+
 .os-tag {
   margin-left: 6px;
   color: var(--ice);
+}
+
+/* The CNCF mark never parts from its word: on a narrow card the pair drops to the next line together. */
+.os-tag-mark {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.os-tag-logo {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: -5px 6px -5px 0;
+  vertical-align: middle;
 }
 
 .pr-title {
@@ -1956,4 +1983,882 @@ main > .hero {
 .record-list {
   background: rgb(0 0 0 / 0.66);
   box-shadow: 0 0 0 14px rgb(0 0 0 / 0.66);
+}
+
+/* ==========================================================================
+   Broadcast (content and life). Everything in this block is namespaced bc-
+   and belongs to src/sections/Broadcast.tsx; nothing above depends on it.
+   ========================================================================== */
+
+.bc-intro {
+  margin: 0;
+  max-width: 44rem;
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  line-height: 1.62;
+  color: #d5d3ce;
+  text-wrap: pretty;
+}
+
+/* ---------- account readout ---------- */
+
+.bc-stats {
+  margin-top: clamp(32px, 5vh, 52px);
+  padding-block: clamp(22px, 3vw, 34px);
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 30px clamp(32px, 5vw, 80px);
+  align-items: center;
+  /* The point cloud is nearly dark here, but figures still get a solid ground. */
+  background: rgb(0 0 0 / 0.66);
+  box-shadow: 0 0 0 14px rgb(0 0 0 / 0.66);
+}
+
+.bc-id {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.bc-id span:last-child {
+  color: var(--muted);
+}
+
+.bc-readout {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px clamp(28px, 4vw, 56px);
+}
+
+.bc-readout dt {
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.bc-readout dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.75rem, 4.8vw, 4.25rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone);
+}
+
+.bc-readout dd span {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/*
+  The one multi-colour element in the section. The glyph carries Instagram's
+  gradient; the gloss is on the button: a hairline gradient border, and on
+  hover a soft glow in the same colours with one sheen passing across.
+*/
+.bc-cta {
+  --bc-ig: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5);
+  position: relative;
+  margin-top: 26px;
+  padding-inline: 18px 22px;
+  border-color: transparent;
+  background:
+    linear-gradient(#050506, #050506) padding-box,
+    var(--bc-ig) border-box;
+  transition: box-shadow 0.3s var(--ease);
+}
+
+.bc-cta:hover,
+.bc-cta:focus-visible {
+  border-color: transparent;
+  color: var(--bone);
+  box-shadow:
+    -8px 6px 26px -10px rgb(250 126 30 / 0.6),
+    0 0 22px -8px rgb(214 41 118 / 0.6),
+    8px -6px 26px -10px rgb(79 91 213 / 0.7);
+}
+
+.bc-ig {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.bc-cta-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bc-cta-sheen::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.2) 50%, transparent);
+  transform: translateX(-110%) skewX(-18deg);
+}
+
+.bc-cta:hover .bc-cta-sheen::before,
+.bc-cta:focus-visible .bc-cta-sheen::before {
+  transform: translateX(260%) skewX(-18deg);
+  transition: transform 0.7s var(--ease);
+}
+
+.bc-stats-title {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+.bc-source {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- radar ---------- */
+
+.bc-radar {
+  margin: 0;
+  width: 100%;
+  max-width: 470px;
+  justify-self: end;
+}
+
+/* Same proportions as the viewBox, so the percentages on the labels land on the drawing. */
+.bc-radar-plot {
+  position: relative;
+  aspect-ratio: 400 / 330;
+}
+
+.bc-radar-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bc-radar-ring,
+.bc-radar-spoke {
+  fill: none;
+  stroke: rgb(169 204 255 / 0.26);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.bc-radar-ring:last-of-type {
+  stroke: rgb(169 204 255 / 0.5);
+}
+
+.bc-radar-shape {
+  fill: rgb(169 204 255 / 0.13);
+  stroke: var(--ice);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  /* Grows out of the centre of the web, once. */
+  transform-box: view-box;
+  transform-origin: 200px 180px;
+  transform: scale(0);
+  transition: transform 1s var(--ease);
+}
+
+.bc-radar-dot {
+  fill: var(--ice);
+  stroke: #000;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 0.35s 0.75s;
+}
+
+.bc-radar[data-in] .bc-radar-shape {
+  transform: none;
+}
+
+.bc-radar[data-in] .bc-radar-dot {
+  opacity: 1;
+}
+
+.bc-radar-text {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.bc-radar-text span {
+  position: absolute;
+}
+
+/* Decade marks, read up the top spoke. */
+.bc-radar-tick {
+  padding-right: 6px;
+  transform: translate(-100%, -50%);
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+
+.bc-radar-label {
+  max-width: 22%;
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.bc-radar-label b {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--bone);
+}
+
+.bc-radar-label[data-side="top"] {
+  max-width: 60%;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bc-radar-label[data-side="right"] {
+  transform: translateY(-50%);
+}
+
+.bc-radar-label[data-side="left"] {
+  transform: translate(-100%, -50%);
+  text-align: right;
+}
+
+.bc-radar-label[data-side="bottom-right"] {
+  max-width: 36%;
+  transform: translateX(-12px);
+}
+
+.bc-radar-label[data-side="bottom-left"] {
+  max-width: 36%;
+  transform: translateX(calc(-100% + 12px));
+  text-align: right;
+}
+
+.bc-radar figcaption {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- reel rail ---------- */
+
+.bc-reels {
+  margin-top: clamp(56px, 9vh, 96px);
+}
+
+.bc-rail-head {
+  /* Above the rail's lift room, which reaches up under the controls. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.bc-rail-head .sub-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.bc-rail-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bc-rail-controls button,
+.bc-lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 64px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  background: rgb(0 0 0 / 0.6);
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.bc-rail-controls button:hover:not(:disabled),
+.bc-lightbox-btn:hover {
+  border-color: var(--ice);
+  color: var(--ice);
+}
+
+.bc-rail-controls button:disabled {
+  border-color: var(--line);
+  color: var(--faint);
+  cursor: default;
+}
+
+.bc-rail-count {
+  min-width: 96px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+  Bleeds to the viewport edge; its first card still lines up with .wrap.
+  A sideways scroller also clips top and bottom, so the rail carries
+  --bc-lift of block padding for a lifted card and its glow to grow into,
+  and takes the same amount back with a negative margin.
+*/
+.bc-rail {
+  --bc-edge: max(var(--gutter), calc((100% - 1320px) / 2));
+  --bc-lift: 60px;
+  position: relative;
+  list-style: none;
+  margin: calc(6px - var(--bc-lift)) 0;
+  padding: var(--bc-lift) var(--bc-edge);
+  display: flex;
+  gap: clamp(10px, 1.2vw, 16px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bc-edge);
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+/*
+  Lenis ships `overscroll-behavior: contain` for this attribute on both axes.
+  Only the sideways axis should be contained: a vertical swipe or wheel that
+  starts on the rail has to keep scrolling the page.
+*/
+.bc-reels .bc-rail[data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain auto;
+}
+
+.bc-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.bc-reel {
+  flex: none;
+  width: clamp(196px, 21vw, 272px);
+  scroll-snap-align: start;
+}
+
+.bc-reel a {
+  position: relative;
+  display: block;
+  border: 1px solid var(--line-strong);
+  background: #000;
+  color: var(--bone);
+  /* A slight overshoot, so the card settles like something sprung. */
+  transition:
+    transform 0.32s cubic-bezier(0.3, 1.35, 0.5, 1),
+    box-shadow 0.32s var(--ease),
+    border-color 0.2s;
+}
+
+/* The end cards grow inward, away from the edge of the rail. */
+.bc-reel:first-child a {
+  transform-origin: 0 50%;
+}
+
+.bc-reel:last-child a {
+  transform-origin: 100% 50%;
+}
+
+.bc-reel a:hover,
+.bc-reel a:focus-visible {
+  border-color: var(--ice);
+}
+
+/* The lift itself. A tap must not leave a card stuck up, so hover is asked for. */
+@media (hover: hover) {
+  .bc-reel a:hover {
+    z-index: 2;
+    transform: translateY(-4px) scale(1.06);
+    box-shadow:
+      0 0 0 1px rgb(169 204 255 / 0.35),
+      0 0 34px -4px rgb(169 204 255 / 0.34);
+  }
+}
+
+.bc-reel a:focus-visible {
+  z-index: 2;
+  transform: translateY(-4px) scale(1.06);
+  box-shadow:
+    0 0 0 1px rgb(169 204 255 / 0.35),
+    0 0 34px -4px rgb(169 204 255 / 0.34);
+  outline-offset: 2px;
+}
+
+.bc-reel-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #000;
+}
+
+.bc-reel-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.55) brightness(0.8);
+  transition: filter 0.4s;
+}
+
+/*
+  The preview clip sits exactly over its poster (same fit, same inline
+  object-position) and only shows once it is really playing, so the swap is
+  one frame replacing an identical one.
+*/
+.bc-reel-frame video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+
+.bc-reel-frame[data-playing] video {
+  opacity: 1;
+}
+
+.bc-reel-state {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 5px;
+  background: #000;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.bc-reel-state::before {
+  content: "";
+  border-left: 6px solid currentColor;
+  border-block: 4px solid transparent;
+}
+
+.bc-reel-frame[data-playing] .bc-reel-state::before {
+  width: 6px;
+  height: 6px;
+  border: 0;
+  background: currentColor;
+  animation: bc-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes bc-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.bc-reel a:hover img,
+.bc-reel a:focus-visible img {
+  filter: none;
+}
+
+/* Corner brackets, drawn as eight hairlines on one layer. */
+.bc-reel-frame::after,
+.bc-shot-lock {
+  --c: var(--ice);
+  --s: 9px;
+  content: "";
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--s) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 0 / 1px var(--s) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--s) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 1px var(--s) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--s) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / 1px var(--s) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--s) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 1px var(--s) no-repeat;
+}
+
+.bc-reel-cap {
+  display: grid;
+  gap: 3px;
+  padding: 11px 13px 13px;
+  border-top: 1px solid var(--line);
+}
+
+.bc-reel-idx {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--ice);
+}
+
+.bc-reel-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- life gallery ---------- */
+
+.bc-life {
+  margin-top: clamp(56px, 9vh, 96px);
+}
+
+.bc-gallery {
+  --bc-row: clamp(150px, 21vw, 290px);
+  --bc-gap: clamp(6px, 0.8vw, 10px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-gap);
+}
+
+/* Growth and basis both follow the aspect ratio, so every photo in a row lands on one height. */
+.bc-gallery > li {
+  flex: var(--ar) 1 calc(var(--ar) * var(--bc-row));
+  min-width: 0;
+}
+
+/* Soaks up the spare width of the last row so it is not blown up to fill it. */
+.bc-gallery::after {
+  content: "";
+  flex: 1000 0 0;
+}
+
+.bc-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--graphite);
+  color: var(--bone);
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
+
+.bc-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.4) brightness(0.84);
+  transition: filter 0.4s;
+}
+
+.bc-shot:hover img,
+.bc-shot:focus-visible img {
+  filter: none;
+}
+
+/* The tracking box closes in on the photo and locks. */
+.bc-shot-lock {
+  opacity: 0;
+  transform: scale(1.07);
+  transition: opacity 0.2s, transform 0.3s var(--ease);
+}
+
+.bc-shot:hover .bc-shot-lock,
+.bc-shot:focus-visible .bc-shot-lock {
+  opacity: 1;
+  transform: none;
+}
+
+.bc-shot-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 100%;
+  padding: 4px 8px 5px;
+  background: #000;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+.bc-shot-idx {
+  margin-right: 8px;
+  color: var(--ice);
+}
+
+/* Signal red marks a lock, and only a lock. It hangs off the tag so the tag keeps its own width. */
+.bc-shot-tag::after {
+  content: "LOCK";
+  position: absolute;
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  padding: 4px 8px 5px 0;
+  background: #000;
+  color: var(--signal);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.bc-shot:hover .bc-shot-tag::after,
+.bc-shot:focus-visible .bc-shot-tag::after {
+  opacity: 1;
+}
+
+.bc-shot:focus-visible {
+  outline-offset: 2px;
+}
+
+/* No hover to wait for on touch screens: show the photos as they are. */
+@media (hover: none) {
+  .bc-reel-frame img,
+  .bc-shot img {
+    filter: none;
+  }
+}
+
+/* ---------- lightbox ---------- */
+
+html.bc-locked {
+  overflow: clip;
+}
+
+.bc-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.95);
+  color: var(--bone);
+  overflow: hidden;
+}
+
+.bc-lightbox::backdrop {
+  background: transparent;
+}
+
+.bc-lightbox[open] {
+  display: grid;
+  place-items: center;
+  animation: bc-fade 0.2s ease-out both;
+}
+
+.bc-lightbox-inner {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: calc(100% - var(--gutter) * 2);
+}
+
+.bc-lightbox-bar,
+.bc-lightbox-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.bc-lightbox-nav {
+  justify-content: center;
+}
+
+.bc-lightbox-btn .icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.bc-lightbox-figure {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.bc-lightbox-figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 200px);
+  border: 1px solid var(--line-strong);
+  animation: bc-fade 0.25s ease-out both;
+}
+
+.bc-lightbox-figure figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+@keyframes bc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- broadcast: responsive ---------- */
+
+@media (max-width: 899px) {
+  .bc-stats {
+    grid-template-columns: 1fr;
+  }
+
+  /* Under the figures, on the same left edge as everything else. */
+  .bc-radar {
+    justify-self: start;
+  }
+}
+
+/*
+  The only rules here that touch markup outside the section. A seventh nav
+  entry needs about 130px more than the bar has at 900px (more once a classic
+  scrollbar takes its share), and the shortfall runs out a little past
+  1040px. In that band the bar and its links sit closer together; below
+  900px (menu) and from 1070px up nothing changes.
+*/
+@media (min-width: 900px) and (max-width: 1069px) {
+  .hud-bar {
+    gap: 16px;
+  }
+
+  .hud-nav ul {
+    gap: 0;
+  }
+
+  .hud-nav a {
+    gap: 6px;
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 599px) {
+  .bc-reel {
+    width: min(64vw, 248px);
+  }
+
+  /* Heading on its own line, controls under it. */
+  .bc-rail-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .bc-rail-head .sub-title {
+    flex-basis: 100%;
+  }
+
+  .bc-rail-count {
+    min-width: 62px;
+  }
+}
+
+/* The global reduced-motion rule only shortens transitions; these are the moves it cannot switch off. */
+@media (prefers-reduced-motion: reduce) {
+  .bc-cta-sheen {
+    display: none;
+  }
+
+  /* The radar is simply there: no growing in, no delayed points. */
+  .bc-radar-shape {
+    transform: none;
+    transition: none;
+  }
+
+  .bc-radar-dot {
+    opacity: 1;
+    transition: none;
+  }
+
+  /* No lift: the card is picked out by a still outline and the full-colour poster. */
+  .bc-reel a:hover,
+  .bc-reel a:focus-visible {
+    transform: none;
+    box-shadow: 0 0 0 2px var(--ice);
+  }
+
+  .bc-shot-lock {
+    transform: none;
+  }
 }

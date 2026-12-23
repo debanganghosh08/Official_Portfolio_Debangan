@@ -14,12 +14,20 @@ export interface RepoDisplay {
    * project"; volcano's describes itself as "Project under CNCF".
    */
   tag?: 'CNCF';
+  /** Path to the project's own mark, where an official one exists. Left out, the card stays text-only. */
+  logo?: string;
 }
+
+// Marks are the official files from github.com/cncf/artwork, unmodified, used referentially under the Linux Foundation trademark policy.
+const LOGO_DIR = '/assets/images/logos';
+
+/** Shown inside the CNCF tag. */
+export const CNCF_LOGO = `${LOGO_DIR}/cncf-icon-white.svg`;
 
 /** Repos not listed here fall back to their full `owner/repo` path. */
 export const REPO_DISPLAY: Record<string, RepoDisplay> = {
-  'kgateway-dev/kgateway': { name: 'kgateway', tag: 'CNCF' },
-  'volcano-sh/volcano': { name: 'Volcano', tag: 'CNCF' },
+  'kgateway-dev/kgateway': { name: 'kgateway', tag: 'CNCF', logo: `${LOGO_DIR}/kgateway-icon-white.svg` },
+  'volcano-sh/volcano': { name: 'Volcano', tag: 'CNCF', logo: `${LOGO_DIR}/volcano-icon-white.svg` },
   'google-parfait/jax_privacy': { name: 'JAX Privacy' },
   'openMF/community-ai': { name: 'Mifos Community AI' },
 };

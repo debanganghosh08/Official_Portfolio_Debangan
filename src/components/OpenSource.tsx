@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 import { SectionHead } from './SectionHead';
 import { crossFade, springRotate } from '../lib/motion';
 import snapshot from '../data/contributions.json';
-import { SHOW_CLOSED_UNMERGED, YEAR_NOTES } from '../data/contributions.config';
+import { CNCF_LOGO, SHOW_CLOSED_UNMERGED, YEAR_NOTES } from '../data/contributions.config';
 import {
   STATUS_LABEL,
   displayFor,
@@ -32,8 +32,22 @@ export const PrCard: React.FC<{ item: Contribution }> = ({ item }) => {
   return (
     <li className="pr">
       <p className="pr-repo" title={item.repo}>
+        {/* Decorative: the project name is the text right beside each mark. */}
+        {display.logo && (
+          <img className="pr-logo" src={display.logo} alt="" width={22} height={22} loading="lazy" decoding="async" />
+        )}
         {display.name}
-        {display.tag && <span className="os-tag">· {display.tag}</span>}
+        {display.tag && (
+          <span className="os-tag">
+            ·{' '}
+            <span className="os-tag-mark">
+              {display.tag === 'CNCF' && (
+                <img className="os-tag-logo" src={CNCF_LOGO} alt="" width={18} height={18} loading="lazy" decoding="async" />
+              )}
+              {display.tag}
+            </span>
+          </span>
+        )}
       </p>
       <h4 className="pr-title">
         <a href={item.url} target="_blank" rel="noopener noreferrer">

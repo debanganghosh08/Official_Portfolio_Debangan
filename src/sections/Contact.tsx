@@ -173,7 +173,7 @@ export function Contact() {
   return (
     <section id="contact" className="section" aria-labelledby="contact-title" data-form="4" data-dim="0.55" data-dim-m="0.3">
       <div className="wrap">
-        <SectionHead index="06" title="Contact" kicker="Get in touch" id="contact-title" />
+        <SectionHead index="07" title="Contact" kicker="Get in touch" id="contact-title" />
 
         <div className="contact-grid">
           <div

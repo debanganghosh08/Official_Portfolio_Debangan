@@ -5,7 +5,7 @@ export function Record() {
   return (
     <section id="record" className="section" aria-labelledby="record-title" data-form="4" data-dim="0.3" data-dim-m="0.22">
       <div className="wrap">
-        <SectionHead index="05" title="Record" kicker="Education & Achievements" id="record-title" />
+        <SectionHead index="06" title="Record" kicker="Education & Achievements" id="record-title" />
 
         <div className="record-grid">
           <div>

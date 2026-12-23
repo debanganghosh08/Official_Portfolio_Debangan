@@ -6,6 +6,7 @@ const NAV = [
   { id: 'work', label: 'Work' },
   { id: 'projects', label: 'Projects' },
   { id: 'open-source', label: 'Open Source' },
+  { id: 'broadcast', label: 'Broadcast' },
   { id: 'record', label: 'Record' },
   { id: 'contact', label: 'Contact' },
 ];

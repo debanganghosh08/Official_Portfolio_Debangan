@@ -4,6 +4,7 @@ import { Boot } from './components/Boot';
 import { HudNav } from './components/HudNav';
 import { OpenSource } from './components/OpenSource';
 import { Stage } from './components/Stage';
+import { Broadcast } from './sections/Broadcast';
 import { Contact } from './sections/Contact';
 import { Hero } from './sections/Hero';
 import { Projects } from './sections/Projects';
@@ -24,6 +25,7 @@ function App() {
         <Work />
         <Projects />
         <OpenSource />
+        <Broadcast />
         <Record />
         <Contact />
       </main>
