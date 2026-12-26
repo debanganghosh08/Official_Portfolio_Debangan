@@ -4,11 +4,14 @@ import { createInstrument, type Subject } from './instrument';
 // Int16 xyz then Uint8 rgb per point. A new layout gets a new file name, so a
 // cached copy of an older one is never read as this one.
 const SUBJECT_URL = '/assets/cloud/subject-rgb.bin';
+/** How long one download may take, and how many are tried, before the bust stands in. */
+const SUBJECT_TIMEOUT = 20_000;
+const SUBJECT_TRIES = 2;
 /** Bytes per point in the binary: three Int16 coordinates, then one luminance byte. */
 const STRIDE = 9;
 
-/** Resolves to null on any failure, so the scene falls back to the procedural bust. */
-async function loadSubject(signal: AbortSignal): Promise<Subject | null> {
+/** Resolves to null on any failure. */
+async function fetchSubject(signal: AbortSignal): Promise<Subject | null> {
   try {
     const res = await fetch(SUBJECT_URL, { signal });
     if (!res.ok) return null;
@@ -19,6 +22,18 @@ async function loadSubject(signal: AbortSignal): Promise<Subject | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * A slow connection waits on the poster for the portrait instead of settling
+ * for the generic bust; null means every try really failed.
+ */
+async function loadSubject(unmounted: AbortSignal): Promise<Subject | null> {
+  for (let i = 0; i < SUBJECT_TRIES && !unmounted.aborted; i++) {
+    const s = await fetchSubject(AbortSignal.any([unmounted, AbortSignal.timeout(SUBJECT_TIMEOUT)]));
+    if (s) return s;
+  }
+  return null;
 }
 
 interface Props {
@@ -71,16 +86,10 @@ export default function InstrumentCanvas({ lite, animate, onReady, onFail }: Pro
 
   useEffect(() => {
     const abort = new AbortController();
-    // Never hold the scene hostage to a slow connection.
-    const timer = window.setTimeout(() => abort.abort(), 4000);
     loadSubject(abort.signal).then((s) => {
-      window.clearTimeout(timer);
-      if (!abort.signal.aborted || s === null) setSubject(s);
+      if (!abort.signal.aborted) setSubject(s);
     });
-    return () => {
-      window.clearTimeout(timer);
-      abort.abort();
-    };
+    return () => abort.abort();
   }, []);
 
   useEffect(() => {
